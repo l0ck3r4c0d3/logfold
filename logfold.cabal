@@ -1,0 +1,61 @@
+cabal-version:      2.4
+name:               logfold
+version:            1.0.0
+synopsis:           Log analyser built from parser combinators and monoids
+description:        Reads web-server and application logs, filters them with a
+                    small typed query language and folds them into one report.
+license:            MIT
+license-file:       LICENSE
+author:             Andris Zaicevs
+maintainer:         Andris Zaicevs
+category:           Text
+build-type:         Simple
+extra-doc-files:    README.md
+extra-source-files: examples/*.log
+
+common shared
+    default-language:   Haskell2010
+    default-extensions: OverloadedStrings
+    ghc-options:        -Wall -O2
+    build-depends:      base >=4.14 && <5
+                      , text >=1.2 && <2.2
+
+library
+    import:           shared
+    hs-source-dirs:   src
+    exposed-modules:  LogFold.Parser
+                      LogFold.Types
+                      LogFold.Format
+                      LogFold.Query
+                      LogFold.Stats
+                      LogFold.Rules
+                      LogFold.Render
+                      LogFold.Options
+                      LogFold.Synthetic
+    build-depends:    containers >=0.6 && <0.9
+                    , time >=1.9 && <1.15
+
+executable logfold
+    import:           shared
+    main-is:          Main.hs
+    hs-source-dirs:   app
+    ghc-options:      -threaded -rtsopts
+    build-depends:    logfold
+                    , bytestring >=0.10 && <0.13
+
+executable logfold-gen
+    import:           shared
+    main-is:          Gen.hs
+    hs-source-dirs:   tools
+    build-depends:    logfold
+
+test-suite spec
+    import:           shared
+    type:             exitcode-stdio-1.0
+    main-is:          Spec.hs
+    hs-source-dirs:   test
+    build-depends:    logfold
+                    , containers
+                    , time
+                    , hspec >=2.7 && <2.12
+                    , QuickCheck >=2.13 && <2.16
